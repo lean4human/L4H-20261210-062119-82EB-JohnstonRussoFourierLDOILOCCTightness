@@ -24,6 +24,30 @@
           "value": "这道题询问自适应局部测量能否超过乘积测量为该基给出的下界。论文证明 PPT 与可分测量的最优成功概率均为 $1/2$，从而给出 LOCC 的上界。"
         }
       },
+      "review": {
+        "boundary_cases": "The first admitted dimension is three. The paper treats dimension two separately in Corollary 12. Both diagonal labels and each pair of off-diagonal labels are present, and the real denominator is positive in the admitted domain.",
+        "correspondence": {
+          "conclusion": "The positive challenge is the universal equality of the LOCC success supremum and the Eq. (61) lower expression, one half minus (n minus two) divided by twice n squared.",
+          "correspondence": "The ordered-label Born-rule score agrees with the paper's POVM success functional. The finite-tree measurement scores have the same supremum as full LOCC by the cited closure inclusions and continuity. The scalar expression and universal quantifier match verbatim in meaning.",
+          "definitions": "Fin n is the zero-based local basis, ordered pairs label both product coordinates and the pure-state ensemble, and the Fourier entries and balanced plus/minus states instantiate Definition 6. A finite tree of complete local Kraus instruments defines the LOCC success functional.",
+          "hypotheses": "The input has two local factors of equal finite complex dimension n, with n a natural number at least three. The unitary is the normalized Fourier matrix and each ordered pair has probability one divided by n squared.",
+          "reviewer": "site-review-gzmrPhNQsmalSgxFUxPJlyUTS3cM3fdwqV7AkwybR48",
+          "scope": "This target asks the lower-bound tightness question in Example 17. The exact LOCC optimum for every dimension, attainment of the PPT bound, and equality of LOCC and PPT over all LDOI bases each have a separate scope.",
+          "source_statement": "Example 17 on pp. 18–19 asks whether the LOCC lower bound in Eq. (61) is attained as an equality for the Fourier LDOI uniform ensemble in every local dimension at least three. The basis is given by Definition 6, Eq. (21), on p. 9."
+        },
+        "dependencies": "The target imports Mathlib. Johnston–Russo pp. 3–4 give the objective and Chitambar et al., Section 2.2, gives the LOCC closure inclusions. The fixed TrureTuring archive explains the square Kraus representation using branchwise polar decomposition. The upstream theorem is cited only for the disproof.",
+        "domains": "Both parties act on copies of complex n-dimensional space. The target sums over the finite ordered-pair type, uses complex local matrices and takes the supremum of real success probabilities.",
+        "evidence": {
+          "audit_sha256": "30a1a34b9adf54a46026095b9c743125dd75ba7c3f808e3ba29dbc2d4176a7bb",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ee7fe4b2b1e68d509a9298f74ddb63102e56f9200948540caf02751556794dc6"
+        },
+        "nonvacuity": "Each allowed dimension has an explicit Fourier LDOI basis and a nonempty protocol class, since a leaf can guess an ordered label. The score is bounded above by one by instrument completeness, so the real supremum has the intended interpretation.",
+        "preparer": "site-publication-506fefdc2638aa2f6be2cf276843b7a5c38e0b6d",
+        "reviewer": "site-review-gzmrPhNQsmalSgxFUxPJlyUTS3cM3fdwqV7AkwybR48",
+        "source_sha256": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c",
+        "target_digest": "5a5f5004cb6ef7c6e682456782a72c0921e1bcc54d7a8e6feea6e96349289e5f"
+      },
       "source": {
         "authors": [
           "Nathaniel Johnston",
@@ -35,7 +59,7 @@
         "revision": "506fefdc2638aa2f6be2cf276843b7a5c38e0b6d",
         "sha256": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5a5f5004cb6ef7c6e682456782a72c0921e1bcc54d7a8e6feea6e96349289e5f"
     }
   }
