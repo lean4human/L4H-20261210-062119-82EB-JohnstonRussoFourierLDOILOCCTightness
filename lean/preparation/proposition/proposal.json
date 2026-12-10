@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n\\ge 3$ be an integer and let $\\lvert i,j\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ be the computational basis of $\\mathbb{C}^n\\otimes\\mathbb{C}^n$, indexed by $0\\le i,j<n$.",
+      "id": "dimension-and-coordinates",
+      "lean_fragment": "noncomputable def fourierLDOIEntry (n : ℕ) (i k : Fin n) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I * (i.val : ℂ) * (k.val : ℂ) / (n : ℂ)) /\n    (Real.sqrt (n : ℝ) : ℂ)\n\nnoncomputable def fourierLDOIState {n : ℕ} (l : (Fin n × Fin n)) : (Fin n × Fin n → ℂ) :=",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $U$ be the normalized Fourier matrix with entries $U_{ik}=n^{-1/2}\\exp(2\\pi\\mathrm{i}\\,ik/n)$.",
+      "id": "normalized-fourier-entry",
+      "lean_fragment": "noncomputable def fourierLDOIEntry (n : ℕ) (i k : Fin n) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I * (i.val : ℂ) * (k.val : ℂ) / (n : ℂ)) /\n    (Real.sqrt (n : ℝ) : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Consider the orthonormal locally diagonal orthogonally invariant (LDOI) basis defined by\n\n$$\\lvert\\phi_{ii}\\rangle=\\sum_{k=0}^{n-1}U_{ik}\\lvert k,k\\rangle,\\qquad \\lvert\\phi_{ij}\\rangle=\\frac{\\lvert i,j\\rangle+\\lvert j,i\\rangle}{\\sqrt{2}},\\qquad \\lvert\\phi_{ji}\\rangle=\\frac{\\lvert i,j\\rangle-\\lvert j,i\\rangle}{\\sqrt{2}}\\quad(i<j),$$\n\nwhere the first formula holds for each $i$.",
+      "id": "ldoi-ordered-states",
+      "lean_fragment": "noncomputable def fourierLDOIState {n : ℕ} (l : (Fin n × Fin n)) : (Fin n × Fin n → ℂ) :=\n  if l.1 = l.2 then fun p => if p.1 = p.2 then fourierLDOIEntry n l.1 p.1 else 0\n  else if l.1 < l.2 then fun p =>\n    ((Pi.single (l.1,l.2) (1 : ℂ) : Fin n × Fin n → ℂ) p +\n      (Pi.single (l.2,l.1) (1 : ℂ) : Fin n × Fin n → ℂ) p) / (Real.sqrt 2 : ℂ)\n  else fun p =>\n    ((Pi.single (l.2,l.1) (1 : ℂ) : Fin n × Fin n → ℂ) p -\n      (Pi.single (l.1,l.2) (1 : ℂ) : Fin n × Fin n → ℂ) p) / (Real.sqrt 2 : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the Lean objective, a finite-round LOCC protocol is a finite tree of complete local Kraus instruments, with the next move conditioned on each outcome and one ordered guess at each leaf.",
+      "id": "complete-local-protocols",
+      "lean_fragment": "/-- A finite tree of complete local Kraus instruments with a label guessed at each leaf. -/\ninductive FourierLDOIProtocol (n : ℕ) : Type\n  | leaf (guess : (Fin n × Fin n)) : FourierLDOIProtocol n\n  | alice {m : ℕ} (K : Fin m → Matrix (Fin n) (Fin n) ℂ)\n      (complete : ∑ a, (K a).conjTranspose * K a = 1)\n      (next : Fin m → FourierLDOIProtocol n) : FourierLDOIProtocol n\n  | bob {m : ℕ} (K : Fin m → Matrix (Fin n) (Fin n) ℂ)\n      (complete : ∑ a, (K a).conjTranspose * K a = 1)\n      (next : Fin m → FourierLDOIProtocol n) : FourierLDOIProtocol n\n\nnoncomputable def fourierLDOIActA {n : ℕ} (K : Matrix (Fin n) (Fin n) ℂ) (v : (Fin n × Fin n → ℂ)) : (Fin n × Fin n → ℂ) :=\n  fun p => ∑ a, K p.1 a * v (a,p.2)\nnoncomputable def fourierLDOIActB {n : ℕ} (K : Matrix (Fin n) (Fin n) ℂ) (v : (Fin n × Fin n → ℂ)) : (Fin n × Fin n → ℂ) :=\n  fun p => ∑ b, K p.2 b * v (p.1,b)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\mathcal E_n$ be the ensemble of pure states $\\lvert\\phi_{ij}\\rangle\\langle\\phi_{ij}\\rvert$ with one state for each ordered pair $(i,j)$ and prior $1/n^2$ per state. Write $\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)$ for the supremum of the average probability of correctly identifying the ordered label using local operations and classical communication (LOCC).",
+      "id": "uniform-ordered-success",
+      "lean_fragment": "noncomputable def fourierLDOIMass {n : ℕ} (v : (Fin n × Fin n → ℂ)) : ℝ := ∑ p, Complex.normSq (v p)\n\nnoncomputable def fourierLDOIScore {n : ℕ} (l : (Fin n × Fin n)) : FourierLDOIProtocol n → (Fin n × Fin n → ℂ) → ℝ\n  | .leaf g, v => if g = l then fourierLDOIMass v else 0\n  | .alice K _ next, v => ∑ a, fourierLDOIScore l (next a) (fourierLDOIActA (K a) v)\n  | .bob K _ next, v => ∑ a, fourierLDOIScore l (next a) (fourierLDOIActB (K a) v)\n\nnoncomputable def fourierLDOISuccess (n : ℕ) (T : FourierLDOIProtocol n) : ℝ :=\n  (1 / (n : ℝ)^2) * ∑ l, fourierLDOIScore l T (fourierLDOIState l)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The finite-round and full LOCC classes give the same supremum of this continuous measurement objective by the LOCC closure relation cited below.",
+      "id": "locc-supremum",
+      "lean_fragment": "/-- Supremum of the average success probabilities over the finite protocol trees. -/\nnoncomputable def fourierLDOIOpt (n : ℕ) : ℝ := sSup (Set.range (fourierLDOISuccess n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the lower bound of Eq. (61) tight for every integer $n\\ge 3$? That is, does\n\n$$\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)=\\frac{1}{2}-\\frac{n-2}{2n^2}$$\n\nhold in every such dimension?",
+      "id": "universal-eq61-equality",
+      "lean_fragment": "noncomputable def fourierLDOILower (n : ℕ) : ℝ := 1/2 - ((n : ℝ)-2)/(2*(n : ℝ)^2)\n/-- The proposed equality in Johnston and Russo, arXiv:2604.12808v1, Example 17, Eq. (61). -/\ndef wishpool_target_prop : Prop := ∀ n : ℕ, 3 ≤ n → fourierLDOIOpt n = fourierLDOILower n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-506fefdc2638aa2f6be2cf276843b7a5c38e0b6d",
+  "reading": {
+    "en": {
+      "contribution": "The target makes the ordered basis, uniform prior, local Kraus instruments, correct-guess score and real supremum explicit. The cited TrureTuring declaration supplies an adaptive dimension-three protocol attaining one half, which exceeds the proposed four ninths and refutes the universal equality.",
+      "credit": "Nathaniel Johnston and Vincent Russo posed the question in Example 17 of arXiv:2604.12808v1 and established the PPT and separable optima there. The cited TrureTuring team declaration gives the formal finite-round refutation. The LOCC closure correspondence uses Chitambar, Leung, Mančinska, Ozols and Winter, Section 2.2.",
+      "motivation": "For the uniformly sampled Fourier LDOI basis, Johnston and Russo obtain the product-measurement lower bound in Eq. (61) and show that the PPT and separable optima are both one half. Their question asks whether LOCC already has the value given by the lower bound in every dimension at least three.",
+      "statement": "Let $n\\ge 3$ be an integer and let $\\lvert i,j\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ be the computational basis of $\\mathbb{C}^n\\otimes\\mathbb{C}^n$, indexed by $0\\le i,j<n$. Let $U$ be the normalized Fourier matrix with entries $U_{ik}=n^{-1/2}\\exp(2\\pi\\mathrm{i}\\,ik/n)$. Consider the orthonormal locally diagonal orthogonally invariant (LDOI) basis defined by\n\n$$\\lvert\\phi_{ii}\\rangle=\\sum_{k=0}^{n-1}U_{ik}\\lvert k,k\\rangle,\\qquad \\lvert\\phi_{ij}\\rangle=\\frac{\\lvert i,j\\rangle+\\lvert j,i\\rangle}{\\sqrt{2}},\\qquad \\lvert\\phi_{ji}\\rangle=\\frac{\\lvert i,j\\rangle-\\lvert j,i\\rangle}{\\sqrt{2}}\\quad(i<j),$$\n\nwhere the first formula holds for each $i$. Let $\\mathcal E_n$ be the ensemble of pure states $\\lvert\\phi_{ij}\\rangle\\langle\\phi_{ij}\\rvert$ with one state for each ordered pair $(i,j)$ and prior $1/n^2$ per state. Write $\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)$ for the supremum of the average probability of correctly identifying the ordered label using local operations and classical communication (LOCC). Is the lower bound of Eq. (61) tight for every integer $n\\ge 3$? That is, does\n\n$$\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)=\\frac{1}{2}-\\frac{n-2}{2n^2}$$\n\nhold in every such dimension?",
+      "title": "Is the Fourier LDOI lower bound for LOCC discrimination tight (Johnston–Russo, Example 17)?"
+    },
+    "zh": {
+      "contribution": "Lean 目标明确给出有序标号、均匀先验、局部 Kraus 仪器、正确猜测的概率与实数上确界。所引 TrureTuring 声明给出三维自适应协议，成功概率为二分之一，超过提议的九分之四，因而否证全称等式。",
+      "credit": "Nathaniel Johnston 和 Vincent Russo 在 arXiv:2604.12808v1 例 17 提出紧性问题，并求出 PPT 和可分测量的最优值。三维有限轮形式化否证归于所引 TrureTuring 团队。LOCC 的闭包对应依据 Chitambar、Leung、Mančinska、Ozols 和 Winter 的第 2.2 节。",
+      "motivation": "对于均匀抽取的傅里叶 LDOI 基，Johnston 和 Russo 在式 (61) 给出乘积测量下界，并证明 PPT 与可分测量的最优成功概率都是二分之一。他们询问这一 LOCC 下界是否在每个至少为三的维数取等。",
+      "statement": "设 $n\\ge 3$ 为整数，以 $\\lvert i,j\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ 表示 $\\mathbb{C}^n\\otimes\\mathbb{C}^n$ 的计算基，指标满足 $0\\le i,j<n$。令 $U$ 为归一化傅里叶矩阵，其元素为 $U_{ik}=n^{-1/2}\\exp(2\\pi\\mathrm{i}\\,ik/n)$。考虑如下正交归一的局部对角正交不变（LDOI）基\n\n$$\\lvert\\phi_{ii}\\rangle=\\sum_{k=0}^{n-1}U_{ik}\\lvert k,k\\rangle,\\qquad \\lvert\\phi_{ij}\\rangle=\\frac{\\lvert i,j\\rangle+\\lvert j,i\\rangle}{\\sqrt{2}},\\qquad \\lvert\\phi_{ji}\\rangle=\\frac{\\lvert i,j\\rangle-\\lvert j,i\\rangle}{\\sqrt{2}}\\quad(i<j),$$\n\n其中第一个公式适用于每个 $i$。令 $\\mathcal E_n$ 为纯态 $\\lvert\\phi_{ij}\\rangle\\langle\\phi_{ij}\\rvert$ 组成的系综，每个有序对 $(i,j)$ 对应一个态，各态的先验概率均为 $1/n^2$。记 $\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)$ 为使用局部操作与经典通信（LOCC）正确识别有序标签的平均概率的上确界。式 (61) 的下界是否对每个整数 $n\\ge 3$ 都是紧的？也就是说，等式\n\n$$\\operatorname{opt}_{\\mathrm{LOCC}}(\\mathcal E_n)=\\frac{1}{2}-\\frac{n-2}{2n^2}$$\n\n是否在所有这些维数下成立？",
+      "title": "Johnston–Russo 例 17 中傅里叶局部对角正交不变基的 LOCC 判别下界是否最优？"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-062119-82EB-JohnstonRussoFourierLDOILOCCTightness",
+  "review_scope": {
+    "boundary_cases": "The first admitted dimension is three. The paper treats dimension two separately in Corollary 12. Both diagonal labels and each pair of off-diagonal labels are present, and the real denominator is positive in the admitted domain.",
+    "correspondence": {
+      "conclusion": "The positive challenge is the universal equality of the LOCC success supremum and the Eq. (61) lower expression, one half minus (n minus two) divided by twice n squared.",
+      "correspondence": "The ordered-label Born-rule score agrees with the paper's POVM success functional. The finite-tree measurement scores have the same supremum as full LOCC by the cited closure inclusions and continuity. The scalar expression and universal quantifier match verbatim in meaning.",
+      "definitions": "Fin n is the zero-based local basis, ordered pairs label both product coordinates and the pure-state ensemble, and the Fourier entries and balanced plus/minus states instantiate Definition 6. A finite tree of complete local Kraus instruments defines the LOCC success functional.",
+      "hypotheses": "The input has two local factors of equal finite complex dimension n, with n a natural number at least three. The unitary is the normalized Fourier matrix and each ordered pair has probability one divided by n squared.",
+      "reviewer": "site-review-gzmrPhNQsmalSgxFUxPJlyUTS3cM3fdwqV7AkwybR48",
+      "scope": "This target asks the lower-bound tightness question in Example 17. The exact LOCC optimum for every dimension, attainment of the PPT bound, and equality of LOCC and PPT over all LDOI bases each have a separate scope.",
+      "source_statement": "Example 17 on pp. 18–19 asks whether the LOCC lower bound in Eq. (61) is attained as an equality for the Fourier LDOI uniform ensemble in every local dimension at least three. The basis is given by Definition 6, Eq. (21), on p. 9."
+    },
+    "dependencies": "The target imports Mathlib. Johnston–Russo pp. 3–4 give the objective and Chitambar et al., Section 2.2, gives the LOCC closure inclusions. The fixed TrureTuring archive explains the square Kraus representation using branchwise polar decomposition. The upstream theorem is cited only for the disproof.",
+    "domains": "Both parties act on copies of complex n-dimensional space. The target sums over the finite ordered-pair type, uses complex local matrices and takes the supremum of real success probabilities.",
+    "nonvacuity": "Each allowed dimension has an explicit Fourier LDOI basis and a nonempty protocol class, since a leaf can guess an ordered label. The score is bounded above by one by instrument completeness, so the real supremum has the intended interpretation.",
+    "preparer": "site-publication-506fefdc2638aa2f6be2cf276843b7a5c38e0b6d",
+    "reviewer": "site-review-gzmrPhNQsmalSgxFUxPJlyUTS3cM3fdwqV7AkwybR48",
+    "source_sha256": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c",
+    "target_digest": "5a5f5004cb6ef7c6e682456782a72c0921e1bcc54d7a8e6feea6e96349289e5f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Nathaniel Johnston",
+      "Vincent Russo"
+    ],
+    "locator": "Example 17, pp. 18–19, Eq. (61) and the final paragraph on p. 19. The basis is specified in Definition 6, Eq. (21), p. 9. See also §4, p. 20.",
+    "path": "README.md",
+    "prior_credit": "Nathaniel Johnston and Vincent Russo ask the tightness question in Example 17. They prove that the PPT and separable optima are both 1/2 for this ensemble. The TrureTuring team refutes the all-dimensions LOCC equality in the cited Lean declaration using a finite-round protocol in dimension three with average success probability 1/2, above the proposed lower bound 4/9.",
+    "revision": "506fefdc2638aa2f6be2cf276843b7a5c38e0b6d",
+    "sha256": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c"
+  },
+  "source_digest": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c",
+  "sources": {
+    "README.md": {
+      "sha256": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\nopen Matrix\n\nnoncomputable def fourierLDOIEntry (n : ℕ) (i k : Fin n) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I * (i.val : ℂ) * (k.val : ℂ) / (n : ℂ)) /\n    (Real.sqrt (n : ℝ) : ℂ)\n\nnoncomputable def fourierLDOIState {n : ℕ} (l : (Fin n × Fin n)) : (Fin n × Fin n → ℂ) :=\n  if l.1 = l.2 then fun p => if p.1 = p.2 then fourierLDOIEntry n l.1 p.1 else 0\n  else if l.1 < l.2 then fun p =>\n    ((Pi.single (l.1,l.2) (1 : ℂ) : Fin n × Fin n → ℂ) p +\n      (Pi.single (l.2,l.1) (1 : ℂ) : Fin n × Fin n → ℂ) p) / (Real.sqrt 2 : ℂ)\n  else fun p =>\n    ((Pi.single (l.2,l.1) (1 : ℂ) : Fin n × Fin n → ℂ) p -\n      (Pi.single (l.1,l.2) (1 : ℂ) : Fin n × Fin n → ℂ) p) / (Real.sqrt 2 : ℂ)\n\n/-- A finite tree of complete local Kraus instruments with a label guessed at each leaf. -/\ninductive FourierLDOIProtocol (n : ℕ) : Type\n  | leaf (guess : (Fin n × Fin n)) : FourierLDOIProtocol n\n  | alice {m : ℕ} (K : Fin m → Matrix (Fin n) (Fin n) ℂ)\n      (complete : ∑ a, (K a).conjTranspose * K a = 1)\n      (next : Fin m → FourierLDOIProtocol n) : FourierLDOIProtocol n\n  | bob {m : ℕ} (K : Fin m → Matrix (Fin n) (Fin n) ℂ)\n      (complete : ∑ a, (K a).conjTranspose * K a = 1)\n      (next : Fin m → FourierLDOIProtocol n) : FourierLDOIProtocol n\n\nnoncomputable def fourierLDOIActA {n : ℕ} (K : Matrix (Fin n) (Fin n) ℂ) (v : (Fin n × Fin n → ℂ)) : (Fin n × Fin n → ℂ) :=\n  fun p => ∑ a, K p.1 a * v (a,p.2)\nnoncomputable def fourierLDOIActB {n : ℕ} (K : Matrix (Fin n) (Fin n) ℂ) (v : (Fin n × Fin n → ℂ)) : (Fin n × Fin n → ℂ) :=\n  fun p => ∑ b, K p.2 b * v (p.1,b)\nnoncomputable def fourierLDOIMass {n : ℕ} (v : (Fin n × Fin n → ℂ)) : ℝ := ∑ p, Complex.normSq (v p)\n\nnoncomputable def fourierLDOIScore {n : ℕ} (l : (Fin n × Fin n)) : FourierLDOIProtocol n → (Fin n × Fin n → ℂ) → ℝ\n  | .leaf g, v => if g = l then fourierLDOIMass v else 0\n  | .alice K _ next, v => ∑ a, fourierLDOIScore l (next a) (fourierLDOIActA (K a) v)\n  | .bob K _ next, v => ∑ a, fourierLDOIScore l (next a) (fourierLDOIActB (K a) v)\n\nnoncomputable def fourierLDOISuccess (n : ℕ) (T : FourierLDOIProtocol n) : ℝ :=\n  (1 / (n : ℝ)^2) * ∑ l, fourierLDOIScore l T (fourierLDOIState l)\n\n/-- Supremum of the average success probabilities over the finite protocol trees. -/\nnoncomputable def fourierLDOIOpt (n : ℕ) : ℝ := sSup (Set.range (fourierLDOISuccess n))\nnoncomputable def fourierLDOILower (n : ℕ) : ℝ := 1/2 - ((n : ℝ)-2)/(2*(n : ℝ)^2)\n/-- The proposed equality in Johnston and Russo, arXiv:2604.12808v1, Example 17, Eq. (61). -/\ndef wishpool_target_prop : Prop := ∀ n : ℕ, 3 ≤ n → fourierLDOIOpt n = fourierLDOILower n\n",
+    "state": "preparing",
+    "target_digest": "5a5f5004cb6ef7c6e682456782a72c0921e1bcc54d7a8e6feea6e96349289e5f"
+  },
+  "target_id": "proposition"
+}
