@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The first permitted dimension is three. The largest computational index is n minus one in the zero-based coordinates of the manuscript.",
+      "clause": "dimension-and-coordinates",
+      "conclusion": "The local data in the target instantiate the same bipartite state space used by Example 17 and the universal binder in Target.lean line 47 preserves its dimension range.",
+      "definitions": "A function from Fin n × Fin n to the complex numbers is the array of coefficients in the computational tensor basis.",
+      "dependencies": "The correspondence uses Fin, product types and complex coordinate arrays from Mathlib and the basis specification on pp. 4 and 9 of the paper.",
+      "hypotheses": "Both factors have the same local dimension. The source's integer labels from one to n and the Lean labels from zero to n minus one index the same number of coordinates.",
+      "nonvacuity": "Dimension three has nine product coordinates and nine ordered ensemble labels. The relevant finite types are inhabited throughout the domain.",
+      "quantifiers": "The question ranges over each natural local dimension at least three. At fixed dimension the indices each range over all elements of Fin n.",
+      "scope_and_credit": "Definition 6 gives the ambient LDOI class. Example 17 by Johnston and Russo supplies the dimension restriction for the Fourier instance.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero row or column has exponential equal to one. At n at least three the normalization and the exponent both have nonzero denominators.",
+      "clause": "normalized-fourier-entry",
+      "conclusion": "The entry formula provides the coefficients in the diagonal states of Definition 6 and matches fourierLDOIEntry.",
+      "definitions": "The positive complex exponential uses the product of the row and column indices divided by n. The denominator outside the exponential is the positive real square root of n, cast to the complex numbers.",
+      "dependencies": "The Lean definition uses Complex.exp, Complex.I, Real.pi and Real.sqrt from Mathlib and the Fourier specialization on p. 18.",
+      "hypotheses": "Example 17 chooses the normalized Fourier unitary. Its entries have modulus one over the square root of n, as does the chosen zero-based Fourier convention.",
+      "nonvacuity": "The normalized Fourier matrix is unitary. The chosen indices and complex exponential therefore produce actual unit diagonal states.",
+      "quantifiers": "The matrix entry is defined for every row i and column k in Fin n for each permitted dimension.",
+      "scope_and_credit": "Johnston and Russo specify the normalized Fourier matrix in Example 17. The manuscript writes its entries using the ordinary zero-based Fourier convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal labels are handled by the diagonal branch. The two off-diagonal branches only run on distinct indices and each denominator is the nonzero square root of two.",
+      "clause": "ldoi-ordered-states",
+      "conclusion": "The branch using the larger index first uses the coefficient of the smaller-first computational ket with a plus sign and the swapped ket with a minus sign, as in Eq. (21).",
+      "definitions": "The diagonal branch has support on equal coordinates. For i less than j, the other branches are the sum and difference of distinct computational vectors, divided by the square root of two.",
+      "dependencies": "Pi.single supplies the product basis vectors, and the matrix entry of the preceding clause supplies each coefficient on the diagonal support.",
+      "hypotheses": "The off-diagonal coefficients are both positive one over the square root of two before the antisymmetric minus sign, exactly the balanced A specified in Example 17.",
+      "nonvacuity": "The Fourier diagonal vectors are orthonormal. Each off-diagonal pair gives orthogonal unit vectors on its two coordinates, disjoint from the other pair supports.",
+      "quantifiers": "The Fourier diagonal formula holds for every i. Each i less than j supplies two states with ordered labels (i,j) and (j,i).",
+      "scope_and_credit": "The ordered-state parameterization is Johnston–Russo Definition 6 and its balanced Fourier specialization is Example 17.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A leaf permits zero measurements. With positive local dimension, an empty outcome set cannot satisfy completeness because the identity matrix is nonzero.",
+      "clause": "complete-local-protocols",
+      "conclusion": "Local tensor-factor actions and the history-indexed tree implement adaptive local operations with classical communication.",
+      "definitions": "Alice and Bob constructors use complete local Kraus instruments on the first and second factors respectively. Next maps each observed outcome to its conditional continuation. A leaf reports one ordered pair.",
+      "dependencies": "Mathlib gives complex matrices and conjugate transpose. The archive's Route explains how rectangular Kraus maps may be compressed by polar decomposition on each branch.",
+      "hypotheses": "The sum of K†K over each node's outcomes is the identity on that party's local space, so each instrument preserves total probability when its outcomes are summed.",
+      "nonvacuity": "A single guess is always possible. A node with the identity as its only Kraus operator also gives an explicit admissible protocol.",
+      "quantifiers": "At fixed n the supremum ranges over all finite protocol trees. Each node has a finite set of outcomes and a child for every outcome.",
+      "scope_and_credit": "The tree is the Lean model of finite-round LOCC. The source-to-model supremum correspondence is given in the supremum clause and uses the cited LOCC literature.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Diagonal labels are distinct from all off-diagonal labels. Incorrect guesses contribute zero and every local outcome is accounted for by the recursive sum.",
+      "clause": "uniform-ordered-success",
+      "conclusion": "The success definition multiplies the total correct mass by one divided by n squared, producing the average probability of guessing the sampled label.",
+      "definitions": "The input density operator is the rank-one projector onto the state vector. The correct-leaf squared norm of the unnormalized branch vector is its Born-rule probability.",
+      "dependencies": "The score uses the preceding complete instrument actions. The leaf probabilities add to the paper's sum of prior times POVM expectation for the correctly labeled effect.",
+      "hypotheses": "The input vector is the corresponding normalized Fourier LDOI state. A leaf contributes its mass exactly when its guess equals the ordered input label.",
+      "nonvacuity": "A constant guess has average probability one divided by n squared because the matching state has unit norm and each label has the stated positive prior.",
+      "quantifiers": "There is one label and prior for each of the n squared ordered pairs. The success sum includes every such label and every correct leaf for that label.",
+      "scope_and_credit": "The objective and uniform prior follow the source on pp. 3–4 and 18. The formalized counterexample attributes no new state-discrimination definition to its authors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n at least three, the score set is inhabited and bounded above by one. A countable set of outcomes, if used in the instrument convention, is approximated by keeping a finite set of histories and assigning discarded branches a fixed guess.",
+      "clause": "locc-supremum",
+      "conclusion": "Continuity gives the same least upper bound on the finite-round class and full LOCC. The statement concerns a value and requires no optimizing POVM to exist.",
+      "definitions": "Set.range lists the success scores and sSup forms the real supremum. For fixed input states and priors the success functional is continuous and linear in the labeled POVM.",
+      "dependencies": "Chitambar et al. Section 2.2 supplies the closure inclusions. The fixed archive's Route describes the finite-dimensional branchwise compression. The cited Lean declaration has the same finite-tree supremum.",
+      "hypotheses": "Finite-round LOCC lies in full LOCC, and full LOCC lies in the closure of finite-round LOCC. Kraus refinement and branchwise compression realize finite-outcome finite-round measurement scores with the stated tree carrier.",
+      "nonvacuity": "The one-leaf protocol has a valid score. Instrument completeness and normalized inputs bound every score by one, giving a genuine bounded nonempty range.",
+      "quantifiers": "The supremum is taken at each fixed dimension over the attainable real scores from all finite trees, with no fixed round cutoff shared by the trees.",
+      "scope_and_credit": "The matching of the full and finite-round values is a mathematical correspondence supported by the literature. The frozen Lean definition computes the supremum on its finite tree carrier.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The hypothesis includes n equal to three. Its lower expression is four ninths, with positive denominator, and the source treats dimension two separately.",
+      "clause": "universal-eq61-equality",
+      "conclusion": "The target asks for equality to the LOCC lower expression from Eq. (61). The fixed TrureTuring theorem refutes the equality in dimension three by achieving one half against four ninths.",
+      "definitions": "The right-hand side is one half minus the real quotient of n minus two by twice n squared, with the cast before subtraction.",
+      "dependencies": "The challenge depends on the preceding explicit state and protocol definitions. The PR adapter preserves the success range and applies the pinned upstream result at line 331.",
+      "hypotheses": "The equality uses the Fourier basis, uniform ordered prior and LOCC supremum of the preceding clauses in each admitted dimension.",
+      "nonvacuity": "The dimension-three comparison has an actual finite-round witness of score one half in the fixed declaration's supporting proof.",
+      "quantifiers": "The quantifier covers every natural n with three at most n. One strict counterexample in the covered domain refutes the universal question.",
+      "scope_and_credit": "Johnston and Russo pose the question about the lower bound. The fixed TrureTuring result settles this universal equality by refutation. Determining the exact value in every dimension is a separate question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ee7fe4b2b1e68d509a9298f74ddb63102e56f9200948540caf02751556794dc6",
+  "repository": "lean4human/L4H-20261210-062119-82EB-JohnstonRussoFourierLDOILOCCTightness",
+  "reviewer_operation": "site-review-gzmrPhNQsmalSgxFUxPJlyUTS3cM3fdwqV7AkwybR48",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen original statement and assumptions preserve each part of Example 17's lower-bound question in arXiv:2604.12808v1. Definition 6 and the opening of Example 17 fix the equal complex dimensions, Fourier entries, balanced signs, ordered labels and uniform prior. The paper's success functional on pp. 3–4 gives the same Born-rule objective as the complete local-instrument trees, and the closure relation with the branchwise Kraus representation identifies the supremum. The final proposition asks for the Eq. (61) equality in every dimension at least three. The paper proves the PPT and separable optimum, and the registered upstream declaration independently refutes the universal LOCC equality.",
+  "source_digest": "cce9be7df3a4e6f777a71d22c1231823653059f4faee222f58ab03324695fc1c",
+  "target_id": "proposition"
+}
