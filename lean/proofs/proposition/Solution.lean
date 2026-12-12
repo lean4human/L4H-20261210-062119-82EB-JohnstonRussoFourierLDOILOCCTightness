@@ -22,9 +22,15 @@ private theorem toUpstream_score {n : ℕ} (l : Fin n × Fin n)
   induction T generalizing v with
   | leaf g => simp only [toUpstream, score, fourierLDOIScore, mass, fourierLDOIMass]
   | alice K hK next ih =>
-      simp only [toUpstream, score, fourierLDOIScore, actA, fourierLDOIActA, ih]
+      simp only [toUpstream, score, fourierLDOIScore]
+      refine Finset.sum_congr rfl ?_
+      intro a _
+      exact ih a (actA (K a) v)
   | bob K hK next ih =>
-      simp only [toUpstream, score, fourierLDOIScore, actB, fourierLDOIActB, ih]
+      simp only [toUpstream, score, fourierLDOIScore]
+      refine Finset.sum_congr rfl ?_
+      intro a _
+      exact ih a (actB (K a) v)
 
 private theorem fromUpstream_score {n : ℕ} (l : Fin n × Fin n)
     (T : Protocol n) (v : Fin n × Fin n → ℂ) :
@@ -32,9 +38,15 @@ private theorem fromUpstream_score {n : ℕ} (l : Fin n × Fin n)
   induction T generalizing v with
   | leaf g => simp only [fromUpstream, score, fourierLDOIScore, mass, fourierLDOIMass]
   | alice K hK next ih =>
-      simp only [fromUpstream, score, fourierLDOIScore, actA, fourierLDOIActA, ih]
+      simp only [fromUpstream, score, fourierLDOIScore]
+      refine Finset.sum_congr rfl ?_
+      intro a _
+      exact ih a (actA (K a) v)
   | bob K hK next ih =>
-      simp only [fromUpstream, score, fourierLDOIScore, actB, fourierLDOIActB, ih]
+      simp only [fromUpstream, score, fourierLDOIScore]
+      refine Finset.sum_congr rfl ?_
+      intro a _
+      exact ih a (actB (K a) v)
 
 private theorem toUpstream_success (n : ℕ) (T : FourierLDOIProtocol n) :
     success n (toUpstream T) = fourierLDOISuccess n T := by
